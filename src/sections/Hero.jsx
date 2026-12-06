@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -6,11 +5,15 @@ import {
   ArrowUpRight,
   Download,
   BrainCircuit,
+  Braces,
   Code2,
   Database,
-  Network,
   Sparkles,
-  Cpu,
+  FileCode2,
+  Monitor,
+  Server,
+  Atom,
+  ChevronRight,
 } from 'lucide-react'
 
 const titles = [
@@ -30,121 +33,294 @@ const particles = [
   { left: '94%', top: '30%', delay: 0.3 },
 ]
 
-const technologies = [
-  { label: 'Python', icon: Code2, position: 'left-0 top-[20%]' },
-  { label: 'LLMs', icon: BrainCircuit, position: 'right-0 top-[18%]' },
-  { label: 'RAG', icon: Database, position: 'left-0 bottom-[20%]' },
-  { label: 'React', icon: Network, position: 'right-0 bottom-[18%]' },
+// ---------- Neural network layout (SVG viewBox 400 x 400) ----------
+const CORE = { x: 200, y: 200 }
+
+const layers = [
+  [{ x: 45, y: 110 }, { x: 45, y: 200 }, { x: 45, y: 290 }],
+  [
+    { x: 122, y: 70 },
+    { x: 122, y: 135 },
+    { x: 122, y: 200 },
+    { x: 122, y: 265 },
+    { x: 122, y: 330 },
+  ],
+  [
+    { x: 278, y: 70 },
+    { x: 278, y: 135 },
+    { x: 278, y: 200 },
+    { x: 278, y: 265 },
+    { x: 278, y: 330 },
+  ],
+  [{ x: 355, y: 140 }, { x: 355, y: 200 }, { x: 355, y: 260 }],
 ]
 
-function AIVisual() {
+const edges = []
+const connect = (from, to) =>
+  from.forEach((a) => to.forEach((b) => edges.push({ a, b })))
+
+connect(layers[0], layers[1])
+connect(layers[1], [CORE])
+connect([CORE], layers[2])
+connect(layers[2], layers[3])
+
+const allNodes = layers.flat()
+
+const stackSteps = [
+  { label: 'Frontend', icon: Monitor },
+  { label: 'Backend', icon: Server },
+  { label: 'Database', icon: Database },
+  { label: 'AI', icon: BrainCircuit },
+]
+
+function NeuralNetwork() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[460px]">
+    <svg
+      viewBox="0 0 400 400"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="edgeGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.05" />
+          <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#60a5fa" stopOpacity="0.05" />
+        </linearGradient>
+        <radialGradient id="coreGlow">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+        </radialGradient>
+      </defs>
 
-      {/* Outer glowing rings */}
-      <motion.div
-        className="absolute inset-[8%] rounded-full border border-cyan-400/20"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
-      />
+      {/* Connections */}
+      {edges.map(({ a, b }, i) => (
+        <line
+          key={`edge-${i}`}
+          x1={a.x}
+          y1={a.y}
+          x2={b.x}
+          y2={b.y}
+          stroke="url(#edgeGradient)"
+          strokeWidth="0.8"
+        />
+      ))}
 
-      <motion.div
-        className="absolute inset-[17%] rounded-full border border-dashed border-blue-400/20"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
-      />
-
-      {/* Background glow */}
-      <div className="absolute inset-[20%] rounded-full bg-blue-500/10 blur-[65px]" />
-
-      {/* Floating technology cards */}
-      {technologies.map((tech, index) => {
-        const Icon = tech.icon
-
-        return (
-          <motion.div
-            key={tech.label}
-            className={`absolute ${tech.position} z-20 flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-[#0b1730]/90 px-3 py-2.5 shadow-lg shadow-cyan-500/10 backdrop-blur-md sm:px-4 sm:py-3`}
-            animate={{ y: [0, -9, 0] }}
-            transition={{
-              duration: 3 + index * 0.5,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: index * 0.3,
+      {/* Data pulses travelling along some connections */}
+      {edges
+        .filter((_, i) => i % 3 === 0)
+        .map(({ a, b }, i) => (
+          <motion.circle
+            key={`pulse-${i}`}
+            r="2.2"
+            fill="#67e8f9"
+            initial={{ cx: a.x, cy: a.y, opacity: 0 }}
+            animate={{
+              cx: [a.x, b.x],
+              cy: [a.y, b.y],
+              opacity: [0, 1, 0],
             }}
-          >
-            <Icon size={17} className="text-cyan-300" />
-            <span className="text-xs font-semibold text-slate-200 sm:text-sm">
-              {tech.label}
-            </span>
-          </motion.div>
-        )
-      })}
+            transition={{
+              duration: 2.4,
+              delay: (i % 8) * 0.45,
+              repeat: Infinity,
+              repeatDelay: 1.2,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
 
-      {/* Central AI core */}
-      <motion.div
-        className="absolute left-1/2 top-1/2 z-10 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyan-300/30 bg-gradient-to-br from-blue-500/20 via-[#101d3a] to-cyan-500/20 shadow-[0_0_70px_rgba(34,211,238,0.18)] sm:h-52 sm:w-52"
-        animate={{
-          boxShadow: [
-            '0 0 35px rgba(34,211,238,0.12)',
-            '0 0 75px rgba(34,211,238,0.28)',
-            '0 0 35px rgba(34,211,238,0.12)',
-          ],
-        }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <div className="flex flex-col items-center gap-3">
-          <motion.div
-            animate={{ scale: [1, 1.08, 1] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <BrainCircuit
-              size={65}
-              strokeWidth={1.2}
-              className="text-cyan-300 sm:h-20 sm:w-20"
-            />
-          </motion.div>
-
-          <div className="text-center">
-            <p className="text-sm font-bold tracking-[0.25em] text-white">
-              AI CORE
-            </p>
-            <p className="mt-1 text-[10px] tracking-wider text-cyan-300/70">
-              INTELLIGENCE IN MOTION
-            </p>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Small orbiting nodes */}
-      {[0, 90, 180, 270].map((angle, index) => (
-        <motion.div
-          key={angle}
-          className="absolute left-1/2 top-1/2 h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_15px_3px_rgba(34,211,238,0.5)]"
-          style={{ transform: `rotate(${angle}deg) translateX(145px)` }}
-          animate={{ opacity: [0.4, 1, 0.4], scale: [0.8, 1.2, 0.8] }}
+      {/* Nodes */}
+      {allNodes.map((node, i) => (
+        <motion.circle
+          key={`node-${i}`}
+          cx={node.x}
+          cy={node.y}
+          r="5"
+          fill="#0b1730"
+          stroke="#22d3ee"
+          strokeWidth="1.5"
+          animate={{ opacity: [0.5, 1, 0.5], r: [4.5, 6, 4.5] }}
           transition={{
-            duration: 2.5,
-            delay: index * 0.4,
+            duration: 3,
+            delay: (i % 6) * 0.35,
             repeat: Infinity,
+            ease: 'easeInOut',
           }}
         />
       ))}
 
-      {/* Bottom caption */}
-      <motion.div
-        className="absolute bottom-[3%] left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-blue-400/20 bg-[#0b1730]/80 px-4 py-2 text-xs text-slate-400 backdrop-blur-md"
-        animate={{ opacity: [0.65, 1, 0.65] }}
+      {/* Core glow */}
+      <circle cx={CORE.x} cy={CORE.y} r="70" fill="url(#coreGlow)" />
+      <motion.circle
+        cx={CORE.x}
+        cy={CORE.y}
+        r="34"
+        fill="#0b1730"
+        stroke="#22d3ee"
+        strokeWidth="1.5"
+        animate={{ strokeOpacity: [0.4, 1, 0.4] }}
         transition={{ duration: 3, repeat: Infinity }}
+      />
+      <motion.circle
+        cx={CORE.x}
+        cy={CORE.y}
+        r="34"
+        fill="none"
+        stroke="#22d3ee"
+        strokeWidth="1"
+        animate={{ r: [34, 62], opacity: [0.6, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
+      />
+    </svg>
+  )
+}
+
+const codeLines = [
+  { indent: 0, parts: [['w-8', 'bg-blue-400/70'], ['w-14', 'bg-cyan-300/70']] },
+  { indent: 1, parts: [['w-10', 'bg-slate-400/50'], ['w-12', 'bg-emerald-300/60']] },
+  { indent: 1, parts: [['w-16', 'bg-cyan-300/70'], ['w-6', 'bg-slate-400/50']] },
+  { indent: 0, parts: [['w-12', 'bg-blue-400/70']] },
+]
+
+function CodeCard() {
+  return (
+    <motion.div
+      className="absolute left-[-2%] top-[2%] z-20 w-[52%] rounded-xl border border-cyan-400/20 bg-[#0b1730]/90 p-3 shadow-lg shadow-cyan-500/10 backdrop-blur-md sm:p-3.5"
+      animate={{ y: [0, -8, 0] }}
+      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-rose-400/70" />
+          <span className="h-2 w-2 rounded-full bg-amber-300/70" />
+          <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+        </div>
+        <span className="flex items-center gap-1 text-[10px] text-cyan-300/80">
+          <FileCode2 size={12} /> app.py
+        </span>
+      </div>
+
+      <div className="space-y-2">
+        {codeLines.map((line, i) => (
+          <motion.div
+            key={i}
+            className="flex items-center gap-1.5"
+            style={{ paddingLeft: line.indent * 14 }}
+            animate={{ opacity: [0.35, 1, 0.35] }}
+            transition={{
+              duration: 3.6,
+              delay: i * 0.5,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            {line.parts.map(([width, color], j) => (
+              <span key={j} className={`h-1.5 rounded-full ${width} ${color}`} />
+            ))}
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
+function StackCard() {
+  return (
+    <motion.div
+      className="absolute bottom-[2%] right-[-2%] z-20 w-[66%] rounded-xl border border-blue-400/20 bg-[#0b1730]/90 p-3 shadow-lg shadow-blue-500/10 backdrop-blur-md sm:p-3.5"
+      animate={{ y: [0, 8, 0] }}
+      transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <p className="mb-2.5 flex items-center gap-1.5 text-[10px] font-medium text-slate-400 sm:text-xs">
+        <Sparkles size={12} className="text-cyan-300" />
+        Full-stack flow
+      </p>
+
+      <div className="flex items-center justify-between">
+        {stackSteps.map((step, i) => {
+          const Icon = step.icon
+          return (
+            <div key={step.label} className="flex items-center">
+              <motion.div
+                className="flex flex-col items-center gap-1"
+                animate={{ opacity: [0.4, 1, 0.4] }}
+                transition={{
+                  duration: 3.2,
+                  delay: i * 0.8,
+                  repeat: Infinity,
+                }}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
+                  <Icon size={15} />
+                </span>
+                <span className="text-[9px] text-slate-300 sm:text-[10px]">
+                  {step.label}
+                </span>
+              </motion.div>
+
+              {i < stackSteps.length - 1 && (
+                <ChevronRight size={12} className="mx-0.5 mb-3 text-slate-600" />
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </motion.div>
+  )
+}
+
+function Chip({ icon: Icon, label, className, delay = 0 }) {
+  return (
+    <motion.div
+      className={`absolute z-20 flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-[#0b1730]/90 px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md sm:text-xs ${className}`}
+      animate={{ y: [0, -7, 0] }}
+      transition={{ duration: 4, delay, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <Icon size={13} className="text-cyan-300" />
+      {label}
+    </motion.div>
+  )
+}
+
+function AIVisual() {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[480px]">
+      {/* Rotating rings */}
+      <motion.div
+        className="absolute inset-[6%] rounded-full border border-cyan-400/15"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+      />
+      <motion.div
+        className="absolute inset-[16%] rounded-full border border-dashed border-blue-400/15"
+        animate={{ rotate: -360 }}
+        transition={{ duration: 50, repeat: Infinity, ease: 'linear' }}
+      />
+
+      {/* Ambient glow */}
+      <div className="absolute inset-[18%] rounded-full bg-blue-500/10 blur-[70px]" />
+
+      {/* Neural network */}
+      <NeuralNetwork />
+
+      {/* Brain icon sitting on the core node */}
+      <motion.div
+        className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <Sparkles size={14} className="text-cyan-300" />
-        Building intelligent applications
+        <Braces
+          strokeWidth={1.3}
+          className="h-9 w-9 text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.7)] sm:h-11 sm:w-11"
+        />
       </motion.div>
 
-      {/* Decorative corner element */}
-      <div className="absolute right-[16%] top-[5%]">
-        <Cpu size={20} className="text-blue-300/60" />
-      </div>
+      {/* Floating UI cards */}
+      <CodeCard />
+      <StackCard />
+      <Chip icon={Code2} label="Python" className="left-[2%] top-[46%]" delay={0.4} />
+      <Chip icon={Atom} label="React" className="right-[0%] top-[24%]" delay={1} />
+      <Chip icon={Sparkles} label="Gen AI" className="left-[6%] bottom-[30%]" delay={1.6} />
     </div>
   )
 }
@@ -213,7 +389,7 @@ function Hero() {
             style={{ left: particle.left, top: particle.top }}
             animate={{ y: [0, -18, 0], opacity: [0.2, 0.8, 0.2] }}
             transition={{
-              duration: 4 + index % 3,
+              duration: 4 + (index % 3),
               delay: particle.delay,
               repeat: Infinity,
               ease: 'easeInOut',

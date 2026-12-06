@@ -319,7 +319,7 @@ function AIVisual() {
       <CodeCard />
       <StackCard />
       <Chip icon={Code2} label="Python" className="left-[2%] top-[46%]" delay={0.4} />
-      <Chip icon={Atom} label="React" className="right-[0%] top-[24%]" delay={1} />
+      <Chip icon={Database} label="Data" className="right-[0%] top-[24%]" delay={1} />
       <Chip icon={Sparkles} label="Gen AI" className="left-[6%] bottom-[30%]" delay={1.6} />
     </div>
   )
